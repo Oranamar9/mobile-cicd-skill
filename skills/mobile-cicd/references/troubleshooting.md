@@ -76,6 +76,7 @@ that signature with the upload key (`jarsigner`), checks it, and uploads.
 | "not signed with the upload key" (`android-release`) | `ANDROID_KEYSTORE` or `ANDROID_KEY_ALIAS` is wrong, or `ANDROID_KEY_PASSWORD` is missing for a key whose password differs: `setup-secrets.sh android` |
 | `jarsigner` / `keytool`: "keystore password was incorrect" | Wrong `ANDROID_KEYSTORE_PASSWORD`: `setup-secrets.sh android` |
 | Gradle: SDK platform / build-tools missing | Add a step before the build: `yes \| sdkmanager "platforms;android-XX" "build-tools;XX.0.0"` |
+| "No space left on device", or only "The runner has received a shutdown signal" (`android-build`) | The runner's disk is full, not its memory. Check the two `df -h /` lines of the "Free disk space" step (React Native and Expo only) and that the step ran (it skips self-hosted runners). Still full: build fewer ABIs (`reactNativeArchitectures`) or use a larger runner |
 | Out of memory | Add `org.gradle.jvmargs=-Xmx4g` to `android/gradle.properties`; for React Native set `android.reactNativeArchitectures` |
 | Very slow first build (React Native) | Normal: C++ for every ABI. ccache helps later runs; fewer ABIs help most |
 | Play: "Version code N has already been used" | Someone uploaded by hand with a higher number in a track not checked (custom closed track): push a new tag |

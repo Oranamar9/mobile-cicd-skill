@@ -319,6 +319,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+# @if isReactNative
+
+      # The C++ build can fill the runner's disk. The job then dies with "No space left on device",
+      # or only with "The runner has received a shutdown signal", which looks like a memory problem.
+      # Remove toolchains this job never uses (.NET, Haskell, CodeQL, Boost, Swift, Docker images).
+      # GitHub-hosted runners only: on a self-hosted machine this would delete the owner's tools.
+      - name: Free disk space
+        if: runner.environment == 'github-hosted'
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost /usr/share/swift
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          df -h /
+# @endif
 # @if isPnpm
 
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
